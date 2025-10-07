@@ -1,0 +1,111 @@
+#include <stdio.h>
+#include <float.h>
+
+double solveOptimalBST(const double *P, const double *Q, int n) {
+    if (n <= 0) {
+        return 0.0;
+    }
+
+    double E[n + 2][n + 1]; 
+    double W[n + 2][n + 1]; 
+    int R[n + 1][n + 1];   
+
+    for (int i = 1; i <= n + 1; i++) {
+        for (int j = 0; j <= n; j++) {
+            E[i][j] = 0.0;
+            W[i][j] = 0.0;
+        }
+    }
+
+    for (int i = 1; i <= n + 1; i++) {
+        E[i][i - 1] = Q[i - 1];
+        W[i][i - 1] = Q[i - 1];
+    }
+
+    for (int d = 0; d < n; d++) {
+        for (int i = 1; i <= n - d; i++) {
+            int j = i + d;
+
+            W[i][j] = W[i][j - 1] + P[j - 1] + Q[j];
+
+            double min_cost = DBL_MAX;
+            int min_root = -1;
+
+            for (int k = i; k <= j; k++) {
+                double cost = E[i][k - 1] + E[k + 1][j] + W[i][j];
+                if (cost < min_cost) {
+                    min_cost = cost;
+                    min_root = k;
+                }
+            }
+
+            E[i][j] = min_cost;
+            R[i][j] = min_root; 
+        }
+    }
+
+    printf("\nWeight matrix W:\n");
+    for (int i = 1; i <= n + 1; i++) {
+        for (int j = 0; j <= n; j++) {
+            if (j < i - 1) {
+                printf("   -    ");
+            } else {
+                printf("%7.3f ", W[i][j]);
+            }
+        }
+        printf("\n");
+    }
+
+    printf("\nExpected Cost matrix C:\n");
+    for (int i = 1; i <= n + 1; i++) {
+        for (int j = 0; j <= n; j++) {
+            if (j < i - 1) {
+                printf("   -    ");
+            } else {
+                printf("%7.3f ", E[i][j]);
+            }
+        }
+        printf("\n");
+    }
+
+    printf("\nRoot matrix R:\n");
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (j < i) {
+                printf("   -    ");
+            } else {
+                printf("%5d  ", R[i][j]);
+            }
+        }
+        printf("\n");
+    }
+
+    return E[1][n];
+}
+
+int main() {
+    double P_probabilities[] = {0.1, 0.2, 0.4, 0.3};
+
+    double Q_probabilities[] = {0.05, 0.1, 0.05, 0.05, 0.1};
+
+    int n = sizeof(P_probabilities) / sizeof(P_probabilities[0]);
+
+    double final_cost = solveOptimalBST(P_probabilities, Q_probabilities, n);
+
+    printf("Number of keys (n): %d\n", n);
+    printf("Successful Probabilities (P): {");
+    for (int i = 0; i < n; i++) {
+        printf("%.2f%s", P_probabilities[i], (i < n - 1 ? ", " : ""));
+    }
+    printf("}\n");
+
+    printf("Unsuccessful Probabilities (Q): {");
+    for (int i = 0; i <= n; i++) {
+        printf("%.2f%s", Q_probabilities[i], (i < n ? ", " : ""));
+    }
+    printf("}\n");
+
+    printf("Minimum expected cost of searches (successful + unsuccessful) in OBST: %.4f\n", final_cost);
+
+    return 0;
+}
